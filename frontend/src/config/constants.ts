@@ -2,11 +2,11 @@
  * MangaWelt - Application-wide constants and configuration
  */
 
-// API Configuration
+// API Configuration — VITE_BACKEND_URL is injected at build/dev time (Coolify: SERVICE_URL_BACKEND)
 export const API_CONFIG = {
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
-  DEFAULT_BACKEND_URL: 'http://localhost:8000',
+  DEFAULT_BACKEND_URL: (import.meta.env.VITE_BACKEND_URL as string | undefined)?.trim() || 'http://localhost:8000',
   ENDPOINTS: {
     BASE: '/api',
     PRODUCTS: '/api/products',

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
+import { API_CONFIG } from '../config/constants';
 import { getBackendURL, setBackendURL } from '../lib/settings';
 
 function SettingsPage() {
@@ -27,7 +28,7 @@ function SettingsPage() {
               type="text"
               value={backendUrl}
               onChange={(e) => setBackendUrlState(e.target.value)}
-              placeholder="http://localhost:8000"
+              placeholder={API_CONFIG.DEFAULT_BACKEND_URL}
               className="flex-1"
             />
             <Button onClick={handleSave}>

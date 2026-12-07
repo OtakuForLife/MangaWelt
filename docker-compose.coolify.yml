@@ -36,6 +36,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Coolify injects this from the backend service domain
+        VITE_BACKEND_URL: ${SERVICE_URL_BACKEND:-http://localhost:8000}
     restart: unless-stopped
     expose:
       - "3000"

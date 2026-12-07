@@ -1,6 +1,5 @@
 import { STORAGE_KEYS, API_CONFIG } from '@/config/constants';
 
-
 function isValidAbsoluteUrl(url: string): boolean {
   try {
     const u = new URL(url);
@@ -10,26 +9,34 @@ function isValidAbsoluteUrl(url: string): boolean {
   }
 }
 
+function injectedBackendURL(): string {
+  return API_CONFIG.DEFAULT_BACKEND_URL;
+}
+
 export function getBackendURL(): string {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEYS.BACKEND_URL_KEY);
     if (stored && isValidAbsoluteUrl(stored)) return stored;
 
-    // Backward compatibility: migrate host/port if present
-    const host = window.localStorage.getItem(STORAGE_KEYS.BACKEND_HOST_KEY) || 'localhost';
-    const portStr = window.localStorage.getItem(STORAGE_KEYS.BACKEND_PORT_KEY) || '8000';
-    const port = parseInt(portStr, 10);
-    const fallback = `http://${host}:${Number.isFinite(port) ? port : 8000}`;
-    return isValidAbsoluteUrl(fallback) ? fallback : API_CONFIG.DEFAULT_BACKEND_URL;
+    // Backward compatibility: only when host/port were explicitly saved
+    const host = window.localStorage.getItem(STORAGE_KEYS.BACKEND_HOST_KEY);
+    const portStr = window.localStorage.getItem(STORAGE_KEYS.BACKEND_PORT_KEY);
+    if (host || portStr) {
+      const port = parseInt(portStr || '8000', 10);
+      const fallback = `http://${host || 'localhost'}:${Number.isFinite(port) ? port : 8000}`;
+      return isValidAbsoluteUrl(fallback) ? fallback : injectedBackendURL();
+    }
+
+    return injectedBackendURL();
   } catch {
-    return API_CONFIG.DEFAULT_BACKEND_URL;
+    return injectedBackendURL();
   }
 }
 
 export function setBackendURL(url: string): void {
   try {
     const value = (url || '').trim();
-    const finalUrl = isValidAbsoluteUrl(value) ? value : API_CONFIG.DEFAULT_BACKEND_URL;
+    const finalUrl = isValidAbsoluteUrl(value) ? value : injectedBackendURL();
     window.localStorage.setItem(STORAGE_KEYS.BACKEND_URL_KEY, finalUrl);
   } catch {
     // no-op
@@ -53,4 +60,3 @@ export function setSyncEnabled(enabled: boolean): void {
     // no-op
   }
 }
-
