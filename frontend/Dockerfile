@@ -1,23 +1,22 @@
-FROM node:18-alpine as build
+FROM node:18-alpine AS build
 
 WORKDIR /app
 
-# Copy package.json and package-lock.json
 COPY package*.json ./
-
-# Install dependencies
 RUN npm ci
 
-# Copy the rest of the code
 COPY . .
-
-# Build the app
 RUN npm run build
-
 
 FROM node:18-alpine
 
 RUN npm install -g serve
 
-# Use serve to host the built files
-CMD ["serve", "-s", "dist", "-l", ${FRONTEND_PORT}, "--cors", "--no-clipboard", "--no-port-switching"]
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+
+ENV FRONTEND_PORT=3000
+EXPOSE 3000
+
+# ponytail: shell form so FRONTEND_PORT expands; serve has no native env-file support
+CMD ["sh", "-c", "serve -s dist -l ${FRONTEND_PORT:-3000} --cors --no-clipboard --no-port-switching"]
